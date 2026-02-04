@@ -1,6 +1,6 @@
-# Application Streamlit — Analyse de sentiment
+# Application Streamlit — Segmentation d'images
 
-Cette petite application Streamlit permet d'envoyer un texte à l'API `http://127.0.0.1:8000/predict` et d'afficher la réponse JSON.
+Cette petite application Streamlit permet d'envoyer des images à l'API `http://127.0.0.1:8000/predict` et de retourner la segmentation de ces images.
 
 ## Installation
 
@@ -18,5 +18,4 @@ streamlit run app.py
 
 ## Remarques
 
-- L'API doit être accessible à l'adresse `http://127.0.0.1:8000/predict` et accepter un JSON de la forme `{ "text": "..." }`.
-- La réponse attendue est au format JSON; le contenu sera affiché tel quel dans l'interface.
+- L'API doit être accessible à l'adresse `http://127.0.0.1:8000/predict` et accepter des images.
