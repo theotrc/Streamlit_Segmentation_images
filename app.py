@@ -3,35 +3,55 @@ import requests
 from dotenv import load_dotenv
 import os 
 
+
 load_dotenv(override=True)
 
 API_URL = os.environ.get("API_URL")
 
-st.set_page_config(page_title="Analyse de sentiment", layout="centered")
+st.set_page_config(page_title="Segmentation d'images", layout="centered")
 
-st.title("Analyse de sentiment")
+st.title("Segmentation d'images")
 
-st.markdown("Entrez un texte ci-dessous puis cliquez sur 'Envoyer' pour obtenir une prédiction depuis l'API.")
+st.markdown("Uploadez une image ci-dessous puis cliquez sur 'Envoyer' pour obtenir la segmentation depuis l'API.")
 
 with st.form(key="predict_form"):
-    text = st.text_area("Texte à analyser", height=200)
+    uploaded_file = st.file_uploader("Sélectionnez une image", type=["jpg", "jpeg", "png", "bmp", "gif"])
     submitted = st.form_submit_button("Envoyer")
 
+
 if submitted:
-    if not text or text.strip() == "":
-        st.warning("Veuillez entrer du texte avant d'envoyer.")
+    if uploaded_file is None:
+        st.warning("Veuillez sélectionner une image avant d'envoyer.")
     else:
-        with st.spinner("Envoi du texte à l'API..."):
+        with st.spinner("Envoi de l'image à l'API..."):
             try:
-                resp = requests.post(API_URL, json={"text": text}, timeout=15)
+                files = {"image": (
+                                   uploaded_file.name,
+                                   uploaded_file.getvalue(),
+                                   uploaded_file.type)}
+                
+                
+                
+                resp = requests.post(API_URL, files=files)
+                
                 resp.raise_for_status()
                 try:
                     data = resp.json()
+                    print("API Response JSON:", "data")
                 except ValueError:
                     st.error("Réponse invalide de l'API (JSON attendu).")
                     st.write(resp.text)
                 else:
                     st.success("Réponse reçue")
                     st.json(data)
+                    # Affiche l'image envoyée (le résultat de segmentation dépend de l'API)
+                    st.image(uploaded_file, caption="Image envoyée")
+                    st.image(data.get("image"), caption="Résultat de segmentation")  # Assurez-vous que l'API renvoie une URL ou un binaire d'image
             except requests.exceptions.RequestException as e:
                 st.error(f"Erreur lors de l'appel à l'API: {e}")
+                
+                
+                
+                
+
+
