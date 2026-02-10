@@ -2,6 +2,9 @@ import streamlit as st
 import requests
 from dotenv import load_dotenv
 import os 
+import base64
+import cv2
+import numpy as np
 
 
 load_dotenv(override=True)
@@ -44,9 +47,14 @@ if submitted:
                 else:
                     st.success("Réponse reçue")
                     st.json(data)
+                    mask_base64 = data.get("mask")
+                    mask_bytes = base64.b64decode(mask_base64)
+                    npimage = np.frombuffer(mask_bytes, dtype=np.uint8)
+                    mask = cv2.imdecode(npimage, cv2.IMREAD_GRAYSCALE)
+                    
+                    st.image(mask, caption="Masque de segmentation")
                     # Affiche l'image envoyée (le résultat de segmentation dépend de l'API)
                     st.image(uploaded_file, caption="Image envoyée")
-                    st.image(data.get("image"), caption="Résultat de segmentation")  # Assurez-vous que l'API renvoie une URL ou un binaire d'image
             except requests.exceptions.RequestException as e:
                 st.error(f"Erreur lors de l'appel à l'API: {e}")
                 
