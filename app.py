@@ -51,8 +51,19 @@ if submitted:
                     mask_bytes = base64.b64decode(mask_base64)
                     npimage = np.frombuffer(mask_bytes, dtype=np.uint8)
                     mask = cv2.imdecode(npimage, cv2.IMREAD_GRAYSCALE)
-                    
-                    st.image(mask, caption="Masque de segmentation")
+                    palette = np.array([
+                        [0, 0, 0],        # classe 0 - noir
+                        [255, 0, 0],      # classe 1 - rouge
+                        [0, 255, 0],      # classe 2 - vert
+                        [0, 0, 255],      # classe 3 - bleu
+                        [255, 255, 0],    # classe 4 - jaune
+                        [255, 0, 255],    # classe 5 - magenta
+                        [0, 255, 255],    # classe 6 - cyan
+                        [255, 255, 255],  # classe 7 - blanc
+                    ], dtype=np.uint8)
+
+                    mask_color = palette[mask]
+                    st.image(mask_color, caption="Masque de segmentation coloré")
                     # Affiche l'image envoyée (le résultat de segmentation dépend de l'API)
                     st.image(uploaded_file, caption="Image envoyée")
             except requests.exceptions.RequestException as e:
